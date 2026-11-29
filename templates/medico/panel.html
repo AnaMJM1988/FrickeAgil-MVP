@@ -1,0 +1,102 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Módulo médico | FrickeÁgil{% endblock %}
+
+{% block content %}
+
+<h2 class="titulo-modulo fw-bold">
+    Ficha clínica médica
+</h2>
+
+<p class="text-muted">
+    Consulta de pacientes y gestión de prescripciones
+</p>
+
+<div class="card shadow-sm p-4 mt-4">
+
+    <h5>Consultar paciente</h5>
+
+    <form method="get">
+
+        <div class="row align-items-end">
+
+            <div class="col-md-8">
+                <label for="rut" class="form-label">
+                    RUT del paciente
+                </label>
+
+                <input type="text"
+                       name="rut"
+                       id="rut"
+                       class="form-control"
+                       placeholder="Ingrese identificador del paciente"
+                       value="{{ rut }}"
+                       required>
+            </div>
+
+            <div class="col-md-4 mt-3">
+                <button type="submit"
+                        class="btn btn-primary w-100">
+                    Buscar paciente
+                </button>
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% if error %}
+    <div class="alert alert-warning mt-4">
+        {{ error }}
+    </div>
+{% endif %}
+
+{% if paciente %}
+
+<div class="card shadow-sm p-4 mt-4">
+
+    <h5 class="titulo-modulo fw-bold">
+        Datos del paciente
+    </h5>
+
+    <hr>
+
+    <div class="row">
+
+        <div class="col-md-4">
+            <p class="text-muted mb-1">Identificador</p>
+            <p class="fw-semibold">{{ paciente.rut }}</p>
+        </div>
+
+        <div class="col-md-4">
+            <p class="text-muted mb-1">Nombre completo</p>
+            <p class="fw-semibold">
+                {{ paciente.nombre }} {{ paciente.apellido }}
+            </p>
+        </div>
+
+        <div class="col-md-4">
+            <p class="text-muted mb-1">Próximo control médico</p>
+
+            {% if proximo_control %}
+                <p class="fw-semibold">
+                    {{ proximo_control.fecha_control|date:"d/m/Y" }}
+                </p>
+            {% else %}
+                <p class="text-warning">
+                    Sin control programado
+                </p>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

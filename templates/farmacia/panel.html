@@ -1,0 +1,49 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Módulo farmacia | FrickeÁgil{% endblock %}
+
+{% block content %}
+
+<h2 class="titulo-modulo fw-bold">
+    Módulo farmacia
+</h2>
+
+<p class="text-muted">
+    Verificación de recetas y registro de dispensaciones
+</p>
+
+<div class="card shadow-sm p-4 mt-4">
+
+    <h5>Consultar recetas del paciente</h5>
+
+    <form method="get">
+
+        <div class="row align-items-end">
+
+            <div class="col-md-8">
+                <label for="rut" class="form-label">
+                    RUT del paciente
+                </label>
+
+                <input type="text"
+                       name="rut"
+                       id="rut"
+                       class="form-control"
+                       placeholder="Ingrese identificador del paciente"
+                       required>
+            </div>
+
+            <div class="col-md-4 mt-3">
+                <button class="btn btn-primary w-100">
+                    Consultar recetas
+                </button>
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
