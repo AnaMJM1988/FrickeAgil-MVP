@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}Dispensación | FrickeÁgil{% endblock %}
+
+{% block content %}
+
+<h2 class="titulo-modulo fw-bold">
+    Registro de dispensación
+</h2>
+
+<p class="text-muted">
+    Gestión de entregas simuladas de medicamentos
+</p>
+
+<div class="card shadow-sm p-4 mt-4">
+
+    <h5>Datos de la receta</h5>
+
+    <hr>
+
+    <p><strong>Receta:</strong> {{ receta.id }}</p>
+    <p><strong>Paciente:</strong> {{ receta.paciente }}</p>
+    <p><strong>Tipo:</strong> {{ receta.get_tipo_receta_display }}</p>
+
+    <p>
+        <strong>Vencimiento:</strong>
+        {{ receta.fecha_vencimiento|date:"d/m/Y" }}
+    </p>
+
+</div>
+
+{% if error %}
+
+<div class="alert alert-danger mt-4">
+    {{ error }}
+</div>
+
+{% else %}
+
+{% for item in detalles %}
+
+<div class="card shadow-sm p-4 mt-4">
+
+    <h5>{{ item.detalle.medicamento }}</h5>
+
+    <hr>
+
+    {% if receta.tipo_receta == 'DIFERIDA' %}
+
+        <div class="alert alert-info">
+            Receta diferida autorizada por el médico.
+        </div>
+
+        <p>
+            <strong>Límite máximo autorizado:</strong>
+            {{ item.detalle.limite_autorizado }}
+        </p>
+
+        <p>
+            <strong>Saldo de autorización:</strong>
+            {{ item.saldo }}
+        </p>
+
+        <hr>
+
+        <h5 class="titulo-modulo fw-bold">
+            Evaluación dinámica de cobertura
+        </h5>
+
+        <p>
+            <strong>Próximo control:</strong>
+            {{ item.evaluacion.proximo_control|date:"d/m/Y"|default:"Sin datos" }}
+        </p>
+
+        <p>
+            <strong>Fin de cobertura:</strong>
+            {{ item.evaluacion.fin_cobertura|date:"d/m/Y"|default:"Sin datos" }}
+        </p>
+
+        <p>
+            <strong>Días de brecha:</strong>
+            {{ item.evaluacion.dias_brecha|default_if_none:"No calculado" }}
+        </p>
+
+        <div class="alert alert-warning">
+            {{ item.evaluacion.estado }}
+        </div>
+
+        <p class="text-muted">
+            Evaluación académica con datos ficticios.
+            Registro de entrega diferida bloqueado
+            hasta completar su validación.
+        </p>
+
+    {% else %}
+
+        <p>
+            <strong>Cantidad prescrita:</strong>
+            {{ item.detalle.cantidad_prescrita }}
+        </p>
+
+        <p>
+            <strong>Saldo disponible:</strong>
+            {{ item.saldo }}
+        </p>
+
+        {% if item.saldo > 0 %}
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="detalle"
+                   value="{{ item.detalle.id }}">
+
+            <label class="form-label">
+                Cantidad de unidades simuladas a entregar
+            </label>
+
+            <input type="number"
+                   name="cantidad"
+                   class="form-control"
+                   min="1"
+                   max="{{ item.saldo }}"
+                   required>
+
+            <button type="submit"
+                    class="btn btn-primary mt-3">
+                Confirmar dispensación
+            </button>
+
+        </form>
+
+        {% else %}
+
+        <div class="alert alert-info">
+            No existe saldo pendiente de entrega.
+        </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+{% empty %}
+
+<div class="alert alert-info mt-4">
+    La receta no tiene detalles registrados.
+</div>
+
+{% endfor %}
+
+{% endif %}
+
+<a href="{% url 'panel_farmacia' %}?rut={{ receta.paciente.rut|urlencode }}"
+   class="btn btn-outline-secondary mt-4">
+    Volver al módulo de farmacia
+</a>
+
+{% endblock %}

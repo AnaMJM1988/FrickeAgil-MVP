@@ -1,27 +1,33 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Módulo farmacia | FrickeÁgil{% endblock %}
 
 {% block content %}
+{% if request.GET.dispensada == '1' %}
 
+<div class="alert alert-success mt-3">
+    Dispensación registrada correctamente.
+</div>
+
+{% endif %}
 <h2 class="titulo-modulo fw-bold">
-    Módulo farmacia
+    Módulo de farmacia
 </h2>
 
 <p class="text-muted">
-    Verificación de recetas y registro de dispensaciones
+    Consulta de recetas y gestión de dispensaciones
 </p>
 
 <div class="card shadow-sm p-4 mt-4">
 
-    <h5>Consultar recetas del paciente</h5>
+    <h5>Consultar paciente</h5>
 
     <form method="get">
 
         <div class="row align-items-end">
 
             <div class="col-md-8">
+
                 <label for="rut" class="form-label">
                     RUT del paciente
                 </label>
@@ -31,13 +37,18 @@
                        id="rut"
                        class="form-control"
                        placeholder="Ingrese identificador del paciente"
+                       value="{{ rut }}"
                        required>
+
             </div>
 
             <div class="col-md-4 mt-3">
-                <button class="btn btn-primary w-100">
-                    Consultar recetas
+
+                <button type="submit"
+                        class="btn btn-primary w-100">
+                    Buscar paciente
                 </button>
+
             </div>
 
         </div>
@@ -45,5 +56,164 @@
     </form>
 
 </div>
+
+{% if error %}
+
+<div class="alert alert-warning mt-4">
+    {{ error }}
+</div>
+
+{% endif %}
+
+{% if paciente %}
+
+<div class="card shadow-sm p-4 mt-4">
+
+    <h5 class="titulo-modulo fw-bold">
+        Datos del paciente
+    </h5>
+
+    <hr>
+
+    <div class="row">
+
+        <div class="col-md-4">
+
+            <p class="text-muted mb-1">
+                Identificador
+            </p>
+
+            <p class="fw-semibold">
+                {{ paciente.rut }}
+            </p>
+
+        </div>
+
+        <div class="col-md-8">
+
+            <p class="text-muted mb-1">
+                Nombre completo
+            </p>
+
+            <p class="fw-semibold">
+                {{ paciente.nombre }} {{ paciente.apellido }}
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card shadow-sm p-4 mt-4">
+
+    <h5 class="titulo-modulo fw-bold">
+        Recetas del paciente
+    </h5>
+
+    <p class="text-muted">
+        Consulta de prescripciones y su vigencia.
+    </p>
+
+    {% if recetas %}
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+
+                <tr>
+                    <th>N° receta</th>
+                    <th>Tipo</th>
+                    <th>Emisión</th>
+                    <th>Inicio</th>
+                    <th>Vencimiento</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for receta in recetas %}
+
+                <tr>
+
+                    <td>{{ receta.id }}</td>
+
+                    <td>
+                        {{ receta.get_tipo_receta_display }}
+                    </td>
+
+                    <td>
+                        {{ receta.fecha_emision|date:"d/m/Y" }}
+                    </td>
+
+                    <td>
+                        {{ receta.fecha_inicio|date:"d/m/Y" }}
+                    </td>
+
+                    <td>
+                        {{ receta.fecha_vencimiento|date:"d/m/Y" }}
+                    </td>
+
+                    <td>
+
+                        {% if receta.estado != 'AUTORIZADA' %}
+
+                            <span class="badge bg-secondary">
+                                {{ receta.get_estado_display }}
+                            </span>
+
+                        {% elif receta.fecha_vencimiento < hoy %}
+
+                            <span class="badge bg-danger">
+                                Vencida
+                            </span>
+
+                        {% elif receta.fecha_inicio > hoy %}
+
+                            <span class="badge bg-warning text-dark">
+                                Aún no vigente
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-success">
+                                Autorizada y vigente
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+                    <td>
+    <a href="{% url 'dispensar_receta' receta.id %}"
+       class="btn btn-primary btn-sm">
+        Revisar receta
+    </a>
+</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <div class="alert alert-info">
+            El paciente no tiene recetas registradas.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endif %}
 
 {% endblock %}

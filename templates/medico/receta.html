@@ -1,0 +1,66 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Prescripción | FrickeÁgil{% endblock %}
+
+{% block content %}
+
+<h2 class="titulo-modulo fw-bold">
+    Nueva prescripción
+</h2>
+
+<p class="text-muted">
+    Registro de prescripciones simuladas
+</p>
+
+<div class="card shadow-sm p-4 mt-4">
+
+    <h5>Datos del paciente</h5>
+
+    <p class="mb-1">
+        <strong>Identificador:</strong>
+        {{ paciente.rut }}
+    </p>
+
+    <p>
+        <strong>Paciente:</strong>
+        {{ paciente.nombre }} {{ paciente.apellido }}
+    </p>
+
+</div>
+
+<div class="card shadow-sm p-4 mt-4">
+
+    <h5>Datos de la prescripción</h5>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ receta_form.as_p }}
+
+        <hr>
+
+        <h5>Detalle de la prescripción</h5>
+
+        {{ detalle_form.as_p }}
+
+        <div class="alert alert-info">
+            Prototipo académico. Utilizar exclusivamente
+            medicamentos y cantidades ficticias.
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Registrar prescripción
+        </button>
+
+        <a href="{% url 'panel_medico' %}?rut={{ paciente.rut }}"
+           class="btn btn-outline-secondary">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

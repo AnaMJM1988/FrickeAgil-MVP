@@ -13,6 +13,12 @@
     Consulta de pacientes y gestión de prescripciones
 </p>
 
+{% if request.GET.registrada == '1' %}
+<div class="alert alert-success mt-3">
+    Prescripción registrada correctamente.
+</div>
+{% endif %}
+
 <div class="card shadow-sm p-4 mt-4">
 
     <h5>Consultar paciente</h5>
@@ -22,6 +28,7 @@
         <div class="row align-items-end">
 
             <div class="col-md-8">
+
                 <label for="rut" class="form-label">
                     RUT del paciente
                 </label>
@@ -33,13 +40,16 @@
                        placeholder="Ingrese identificador del paciente"
                        value="{{ rut }}"
                        required>
+
             </div>
 
             <div class="col-md-4 mt-3">
+
                 <button type="submit"
                         class="btn btn-primary w-100">
                     Buscar paciente
                 </button>
+
             </div>
 
         </div>
@@ -49,9 +59,11 @@
 </div>
 
 {% if error %}
-    <div class="alert alert-warning mt-4">
-        {{ error }}
-    </div>
+
+<div class="alert alert-warning mt-4">
+    {{ error }}
+</div>
+
 {% endif %}
 
 {% if paciente %}
@@ -67,28 +79,47 @@
     <div class="row">
 
         <div class="col-md-4">
-            <p class="text-muted mb-1">Identificador</p>
-            <p class="fw-semibold">{{ paciente.rut }}</p>
+
+            <p class="text-muted mb-1">
+                Identificador
+            </p>
+
+            <p class="fw-semibold">
+                {{ paciente.rut }}
+            </p>
+
         </div>
 
         <div class="col-md-4">
-            <p class="text-muted mb-1">Nombre completo</p>
+
+            <p class="text-muted mb-1">
+                Nombre completo
+            </p>
+
             <p class="fw-semibold">
                 {{ paciente.nombre }} {{ paciente.apellido }}
             </p>
+
         </div>
 
         <div class="col-md-4">
-            <p class="text-muted mb-1">Próximo control médico</p>
+
+            <p class="text-muted mb-1">
+                Próximo control médico
+            </p>
 
             {% if proximo_control %}
-                <p class="fw-semibold">
-                    {{ proximo_control.fecha_control|date:"d/m/Y" }}
-                </p>
+
+            <p class="fw-semibold">
+                {{ proximo_control.fecha_control|date:"d/m/Y" }}
+            </p>
+
             {% else %}
-                <p class="text-warning">
-                    Sin control programado
-                </p>
+
+            <p class="text-warning">
+                Sin control programado
+            </p>
+
             {% endif %}
 
         </div>
@@ -96,12 +127,6 @@
     </div>
 
 </div>
-
-{% endif %}
-
-
-
-{% if paciente %}
 
 <div class="card shadow-sm p-4 mt-4">
 
@@ -120,12 +145,14 @@
         <table class="table table-hover align-middle">
 
             <thead class="table-light">
+
                 <tr>
                     <th>Medicamento</th>
                     <th>Fin de cobertura</th>
                     <th>Días de brecha</th>
                     <th>Estado</th>
                 </tr>
+
             </thead>
 
             <tbody>
@@ -133,7 +160,10 @@
                 {% for cobertura in coberturas %}
 
                 <tr>
-                    <td>{{ cobertura.medicamento }}</td>
+
+                    <td>
+                        {{ cobertura.medicamento }}
+                    </td>
 
                     <td>
                         {{ cobertura.fin_cobertura|date:"d/m/Y"|default:"Sin datos" }}
@@ -144,26 +174,29 @@
                     </td>
 
                     <td>
+
                         {% if cobertura.estado == 'Existe brecha' %}
 
-                            <span class="badge bg-danger">
-                                Existe brecha
-                            </span>
+                        <span class="badge bg-danger">
+                            Existe brecha
+                        </span>
 
                         {% elif cobertura.estado == 'Sin brecha' %}
 
-                            <span class="badge bg-success">
-                                Sin brecha
-                            </span>
+                        <span class="badge bg-success">
+                            Sin brecha
+                        </span>
 
                         {% else %}
 
-                            <span class="badge bg-secondary">
-                                {{ cobertura.estado }}
-                            </span>
+                        <span class="badge bg-secondary">
+                            {{ cobertura.estado }}
+                        </span>
 
                         {% endif %}
+
                     </td>
+
                 </tr>
 
                 {% endfor %}
@@ -180,7 +213,9 @@
 
         <div class="alert alert-warning mt-3">
 
-            <strong>Alerta de brecha de cobertura</strong>
+            <strong>
+                Alerta de brecha de cobertura
+            </strong>
 
             <p class="mb-0">
                 Se detectó una brecha simulada de
@@ -197,14 +232,37 @@
 
     {% else %}
 
-        <div class="alert alert-info">
-            No existen antecedentes suficientes
-            para evaluar la cobertura.
-        </div>
+    <div class="alert alert-info">
+        No existen antecedentes suficientes
+        para evaluar la cobertura.
+    </div>
 
     {% endif %}
 
 </div>
 
+<div class="card shadow-sm p-4 mt-4">
+
+    <h5 class="titulo-modulo fw-bold">
+        Gestión de prescripciones
+    </h5>
+
+    <p class="text-muted">
+        Emitir una receta normal o autorizar
+        una receta diferida.
+    </p>
+
+    <div>
+
+        <a href="{% url 'nueva_receta' paciente.id %}"
+           class="btn btn-primary">
+            Nueva prescripción
+        </a>
+
+    </div>
+
+</div>
+
 {% endif %}
+
 {% endblock %}

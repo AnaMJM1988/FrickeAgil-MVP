@@ -4,6 +4,7 @@ from django.http import HttpResponseForbidden
 from pacientes.models import Paciente, ControlMedico
 from django.utils import timezone
 from prescripciones.services import calcular_cobertura
+from prescripciones.models import Receta
 @login_required
 def inicio(request):
     if request.user.rol == 'MEDICO':
@@ -65,7 +66,39 @@ def panel_medico(request):
 
 @login_required
 def panel_farmacia(request):
+
     if request.user.rol != 'FARMACIA':
         return HttpResponseForbidden('Acceso no autorizado.')
 
-    return render(request, 'farmacia/panel.html')
+    rut = request.GET.get('rut', '').strip().upper()
+
+    paciente = None
+    recetas = []
+    error = None
+
+    if rut:
+        paciente = Paciente.objects.filter(
+            rut__iexact=rut
+        ).first()
+
+        if paciente:
+            recetas = Receta.objects.filter(
+                paciente=paciente
+            ).order_by('-fecha_emision', '-id')
+
+        else:
+            error = 'No se encontró al paciente.'
+
+    contexto = {
+        'rut': rut,
+        'paciente': paciente,
+        'recetas': recetas,
+        'error': error,
+        'hoy': timezone.localdate()
+    }
+
+    return render(
+        request,
+        'farmacia/panel.html',
+        contexto
+    )

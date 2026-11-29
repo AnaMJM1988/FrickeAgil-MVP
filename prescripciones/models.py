@@ -79,7 +79,13 @@ class DetalleReceta(models.Model):
     max_digits=8,
     decimal_places=2,
     validators=[MinValueValidator(Decimal('0.01'))]
+    
 )
     
+    limite_autorizado = models.PositiveIntegerField(
+            null=True,
+            blank=True,
+            validators=[MinValueValidator(1)]
+    )
     def __str__(self):
         return f"{self.receta} - {self.medicamento}"
