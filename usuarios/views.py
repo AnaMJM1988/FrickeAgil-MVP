@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect
 from django.http import HttpResponseForbidden
 from pacientes.models import Paciente, ControlMedico
 from django.utils import timezone
-
+from prescripciones.services import calcular_cobertura
 @login_required
 def inicio(request):
     if request.user.rol == 'MEDICO':
@@ -29,6 +29,7 @@ def panel_medico(request):
     paciente = None
     proximo_control = None
     error = None
+    coberturas = []
 
     if rut:
 
@@ -44,6 +45,11 @@ def panel_medico(request):
                 fecha_control__gte=timezone.localdate()
             ).order_by('fecha_control').first()
 
+            coberturas = calcular_cobertura(
+                paciente,
+                proximo_control
+            )
+
         else:
             error = 'No se encontró un paciente con ese identificador.'
 
@@ -51,7 +57,8 @@ def panel_medico(request):
         'rut': rut,
         'paciente': paciente,
         'proximo_control': proximo_control,
-        'error': error
+        'error': error,
+        'coberturas': coberturas
     }
 
     return render(request, 'medico/panel.html', contexto)

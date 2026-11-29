@@ -99,4 +99,112 @@
 
 {% endif %}
 
+
+
+{% if paciente %}
+
+<div class="card shadow-sm p-4 mt-4">
+
+    <h5 class="titulo-modulo fw-bold">
+        Cobertura de medicamentos
+    </h5>
+
+    <p class="text-muted">
+        Evaluación de antecedentes de dispensación simulados.
+    </p>
+
+    {% if coberturas %}
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Medicamento</th>
+                    <th>Fin de cobertura</th>
+                    <th>Días de brecha</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for cobertura in coberturas %}
+
+                <tr>
+                    <td>{{ cobertura.medicamento }}</td>
+
+                    <td>
+                        {{ cobertura.fin_cobertura|date:"d/m/Y"|default:"Sin datos" }}
+                    </td>
+
+                    <td>
+                        {{ cobertura.dias_brecha|default_if_none:"No calculado" }}
+                    </td>
+
+                    <td>
+                        {% if cobertura.estado == 'Existe brecha' %}
+
+                            <span class="badge bg-danger">
+                                Existe brecha
+                            </span>
+
+                        {% elif cobertura.estado == 'Sin brecha' %}
+
+                            <span class="badge bg-success">
+                                Sin brecha
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary">
+                                {{ cobertura.estado }}
+                            </span>
+
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% for cobertura in coberturas %}
+
+        {% if cobertura.estado == 'Existe brecha' %}
+
+        <div class="alert alert-warning mt-3">
+
+            <strong>Alerta de brecha de cobertura</strong>
+
+            <p class="mb-0">
+                Se detectó una brecha simulada de
+                {{ cobertura.dias_brecha }} días para
+                {{ cobertura.medicamento }}.
+                Se requiere evaluación médica.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    {% endfor %}
+
+    {% else %}
+
+        <div class="alert alert-info">
+            No existen antecedentes suficientes
+            para evaluar la cobertura.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endif %}
 {% endblock %}
